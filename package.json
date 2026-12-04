@@ -1,0 +1,13 @@
+{
+  "name": "green-xmas",
+  "version": "0.0.1",
+  "description": "Visualize the stock market on your Xmas tree",
+  "repository": "https://github.com/Stopa/green-xmas.git",
+  "license": "MIT",
+  "author": "Stepan Bolotnikov <stjoopa@gmail.com> (https://github.com/Stopa)",
+  "type": "commonjs",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

@@ -5,5 +5,6 @@ export const variables = defineEnvVars({
 	ALPACA_SECRET: {},
 	SYMBOLS: {
 		public: true
-	}
+	},
+	WLED_HOST: {}
 });

@@ -9,7 +9,6 @@ interface ApcaSymbolData {
 export class Apca implements DataSource {
     private apca_key: string;
     private apca_secret: string;
-
     constructor(apca_key: string, apca_secret:string) {
         this.apca_key = apca_key;
         this.apca_secret = apca_secret;

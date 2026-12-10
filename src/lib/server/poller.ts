@@ -22,12 +22,12 @@ export class Poller {
 	}
 	start() {
 		this.live = true;
-		this.poll();
+		void this.poll();
 	}
 	pause() {
 		this.live = false;
 	}
-	async poll() {
+	public poll: () => Promise<void> = async () => {
 		if (!this.live) {
 			return;
 		}
@@ -55,6 +55,6 @@ export class Poller {
 			}
 		}
 		this.dataStore.setAllLiveData(finalData);
-		setTimeout(this.poll, 1500);
-	}
+		setTimeout(() => this.poll, 1500);
+	};
 }

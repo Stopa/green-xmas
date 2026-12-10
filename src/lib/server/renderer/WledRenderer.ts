@@ -33,7 +33,7 @@ export class WledRenderer implements Renderer {
 	stop() {
 		this.live = false;
 	}
-	tick() {
+	public tick: () => void = () => {
 		if (!this.live) return;
 		// prepare pixels from data from datastore, send to wled host over udp
 		const data = this.dataStore.getAllLiveData();
@@ -41,7 +41,7 @@ export class WledRenderer implements Renderer {
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
 		const pixelData = new Uint8Array(100 * this.settings.ledCount);
 		const now = new Date().getTime();
-		dataEntries.forEach(([symbol, symbolData]: [string, SymbolLiveData], index) => {
+		dataEntries.forEach(([, symbolData]: [string, SymbolLiveData], index) => {
 			// nothing to show for tickers that haven't updated
 			if (!symbolData.prevValue) return;
 			// nothing to show for tickers that haven't updated _in a while_
@@ -69,5 +69,5 @@ export class WledRenderer implements Renderer {
 			this.socket.send(Buffer.concat([header, pixelData]));
 		}
 		setTimeout(this.tick, 1000 / 30); // 30 fps
-	}
+	};
 }

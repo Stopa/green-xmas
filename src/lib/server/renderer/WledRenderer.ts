@@ -46,12 +46,13 @@ export class WledRenderer extends Logger implements Renderer {
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
 		const pixelData = new Uint8Array(3 * this.settings.ledCount);
 		const now = new Date().getTime();
-		dataEntries.forEach(([, symbolData]: [string, SymbolLiveData], index) => {
+		dataEntries.forEach(([symbol, symbolData]: [string, SymbolLiveData], index) => {
 			// nothing to show for tickers that haven't updated
 			if (!symbolData.prevValue) return;
 			// nothing to show for tickers that haven't updated _in a while_
 			if (now - symbolData.changedAt.getTime() > ANIMATION_TIME) return;
 
+			this.log(`${symbol} go ${symbolData.prevValue < symbolData.currValue ? 'UP' : 'DOWN'}`);
 			const startIndex = index * stripLength * 3;
 			const color = symbolData.prevValue < symbolData.currValue ? GREEN : RED;
 			pixelData.set(Array(stripLength).fill(color).flat(), startIndex);

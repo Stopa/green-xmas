@@ -42,7 +42,7 @@ export class Poller {
 				newSymbol.changedAt = new Date();
 
 				const aiMentionedInEarningsCall = Math.random() > 0.5;
-				newSymbol.currValue = +aiMentionedInEarningsCall ? 1 : -1;
+				newSymbol.currValue += aiMentionedInEarningsCall ? 1 : -1;
 			}
 
 			if (newSymbol.changedAt > oldSymbol?.changedAt) {

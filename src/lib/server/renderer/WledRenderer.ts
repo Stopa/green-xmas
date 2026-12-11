@@ -44,7 +44,7 @@ export class WledRenderer extends Logger implements Renderer {
 		const data = this.dataStore.getAllLiveData();
 		const dataEntries = Object.entries(data);
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
-		const pixelData = new Uint8Array(100 * this.settings.ledCount);
+		const pixelData = new Uint8Array(3 * this.settings.ledCount);
 		const now = new Date().getTime();
 		dataEntries.forEach(([, symbolData]: [string, SymbolLiveData], index) => {
 			// nothing to show for tickers that haven't updated
@@ -54,12 +54,7 @@ export class WledRenderer extends Logger implements Renderer {
 
 			const startIndex = index * stripLength * 3;
 			const color = symbolData.prevValue < symbolData.currValue ? GREEN : RED;
-			pixelData.set(
-				Array(stripLength * 3)
-					.fill(color)
-					.flat(),
-				startIndex
-			);
+			pixelData.set(Array(stripLength).fill(color).flat(), startIndex);
 			// TODO: find color brightness based on time since update, scale value accordingly
 		});
 		const header = Buffer.alloc(10);

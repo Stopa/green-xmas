@@ -6,7 +6,7 @@ import { SYMBOLS } from '$app/env/public';
 import { Poller } from '#lib/server/poller.ts';
 import { WledRenderer } from '#lib/server/renderer/WledRenderer.ts';
 
-const debug = false;
+const debug = true;
 
 export const init: ServerInit = () => {
 	console.log('server init');

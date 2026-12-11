@@ -45,7 +45,7 @@ export class WledRenderer implements Renderer {
 			// nothing to show for tickers that haven't updated
 			if (!symbolData.prevValue) return;
 			// nothing to show for tickers that haven't updated _in a while_
-			if (now - symbolData.changedAt > ANIMATION_TIME) return;
+			if (now - symbolData.changedAt.getTime() > ANIMATION_TIME) return;
 
 			const startIndex = index * stripLength * 3;
 			const color = symbolData.prevValue < symbolData.currValue ? GREEN : RED;

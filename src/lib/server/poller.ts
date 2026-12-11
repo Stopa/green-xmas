@@ -1,7 +1,7 @@
 // poll apca ca every 1.5s and update local shared state
 
 import type { DataSource } from '#lib/server/dataSource/dataSource.ts';
-import type { DataStore } from '#lib/server/dataStore/dataStore.ts';
+import type { DataStore, SymbolLiveData } from '#lib/server/dataStore/dataStore.ts';
 
 export class Poller {
 	private dataStore: DataStore;
@@ -33,7 +33,7 @@ export class Poller {
 		}
 		const oldData = this.dataStore.getAllLiveData();
 		const newData = await this.dataSource.getSymbolsLiveData(this.symbols);
-		const finalData = {};
+		const finalData: Record<string, SymbolLiveData> = {};
 		for (const symbol in newData) {
 			const newSymbol = newData[symbol];
 			const oldSymbol = oldData[symbol];

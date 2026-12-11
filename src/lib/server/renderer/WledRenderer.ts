@@ -1,6 +1,6 @@
 import * as dgram from 'node:dgram';
-import type { Renderer } from './renderer';
-import type { DataStore, SymbolLiveData } from '#lib/server/dataStore/dataStore';
+import type { Renderer } from './renderer.ts';
+import type { DataStore, SymbolLiveData } from '#lib/server/dataStore/dataStore.ts';
 
 export interface WledRendererSettings {
 	wledHost: string;

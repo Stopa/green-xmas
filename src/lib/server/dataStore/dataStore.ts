@@ -4,10 +4,10 @@ export interface SymbolLiveData {
 	changedAt: Date;
 }
 
-export class DataStore {
-	// @ts-expect-error: shut up eslint
+export interface DataStore {
+	// eslint-disable-next-line
 	getConfigurationValue(key: string): any;
-	// @ts-expect-error: shut up eslint
+	// eslint-disable-next-line
 	setConfigurationValue(key: string, value: any): void;
 	getAllLiveData(): Record<string, SymbolLiveData>;
 	setAllLiveData(value: Record<string, SymbolLiveData>): void;

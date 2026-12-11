@@ -1,7 +1,7 @@
 // poll apca ca every 1.5s and update local shared state
 
-import type { DataSource } from '#lib/server/dataSource/dataSource';
-import type { DataStore } from '#lib/server/dataStore/dataStore';
+import type { DataSource } from '#lib/server/dataSource/dataSource.ts';
+import type { DataStore } from '#lib/server/dataStore/dataStore.ts';
 
 export class Poller {
 	private dataStore: DataStore;
@@ -45,16 +45,16 @@ export class Poller {
 				newSymbol.currValue = +aiMentionedInEarningsCall ? 1 : -1;
 			}
 
-			if (newSymbol.changedAt > oldSymbol.changedAt) {
+			if (newSymbol.changedAt > oldSymbol?.changedAt) {
 				finalData[symbol] = {
 					...newSymbol,
-					prevValue: oldSymbol.currPrice
+					prevValue: oldSymbol.currValue
 				};
 			} else {
 				finalData[symbol] = newSymbol;
 			}
 		}
 		this.dataStore.setAllLiveData(finalData);
-		setTimeout(() => this.poll, 1500);
+		setTimeout(() => void this.poll(), 1500);
 	};
 }

@@ -1,4 +1,4 @@
-import type { DataStore, SymbolLiveData } from './dataStore';
+import type { DataStore, SymbolLiveData } from './dataStore.ts';
 
 export interface DataShape {
 	configuration: object; // stuff like if it's off-hours now and which mode is selected in the potential UI

@@ -1,8 +1,8 @@
-import type { DataSource } from './dataSource';
-import type { SymbolLiveData } from '#lib/server/dataStore/dataStore';
+import type { DataSource } from './dataSource.ts';
+import type { SymbolLiveData } from '#lib/server/dataStore/dataStore.ts';
 
 interface ApcaSymbolData {
-	p: string; // price
+	p: number; // price
 	t: string; // time
 }
 
@@ -26,7 +26,7 @@ export class Apca implements DataSource {
 			}
 		);
 
-		const { trades }: { trades: Record<string, ApcaSymbolData> } = await response.json();
+		const { trades } = (await response.json()) as { trades: Record<string, ApcaSymbolData> };
 		const result: Record<string, SymbolLiveData> = {};
 		for (const symbol in trades) {
 			const symbolData = trades[symbol];

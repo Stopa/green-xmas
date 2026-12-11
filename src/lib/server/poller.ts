@@ -2,32 +2,46 @@
 
 import type { DataSource } from '#lib/server/dataSource/dataSource.ts';
 import type { DataStore, SymbolLiveData } from '#lib/server/dataStore/dataStore.ts';
+import { Logger } from '#lib/server/logger.ts';
 
-export class Poller {
+interface PollerProps {
+	dataSource: DataSource;
+	dataStore: DataStore;
+	symbols: string[];
+	simulateMarket?: boolean;
+	debug?: boolean;
+}
+
+export class Poller extends Logger {
 	private dataStore: DataStore;
 	private dataSource: DataSource;
 	private readonly symbols: string[];
 	private readonly simulateMarket: boolean; // for off-hours end-to-end testing, wiggle data around
 	private live: boolean = false;
-	constructor(
-		dataSource: DataSource,
-		dataStore: DataStore,
-		symbols: string[],
-		simulateMarket: boolean = false
-	) {
+	constructor({
+		dataSource,
+		dataStore,
+		symbols,
+		simulateMarket = false,
+		debug = false
+	}: PollerProps) {
+		super(debug);
 		this.dataSource = dataSource;
 		this.dataStore = dataStore;
 		this.symbols = symbols;
 		this.simulateMarket = simulateMarket;
 	}
 	start() {
+		this.log('start');
 		this.live = true;
 		void this.poll();
 	}
 	pause() {
+		this.log('pause');
 		this.live = false;
 	}
 	public poll: () => Promise<void> = async () => {
+		this.log('poll');
 		if (!this.live) {
 			return;
 		}

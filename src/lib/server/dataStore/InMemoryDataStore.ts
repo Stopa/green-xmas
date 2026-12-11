@@ -1,13 +1,15 @@
 import type { DataStore, SymbolLiveData } from './dataStore.ts';
+import { Logger } from '#lib/server/logger.ts';
 
 export interface DataShape {
 	configuration: object; // stuff like if it's off-hours now and which mode is selected in the potential UI
 	liveData: Record<string, SymbolLiveData>;
 }
 
-export class InMemoryDataStore implements DataStore {
+export class InMemoryDataStore extends Logger implements DataStore {
 	private data: DataShape;
-	constructor() {
+	constructor(debug: boolean = false) {
+		super(debug);
 		this.data = {
 			configuration: {},
 			liveData: {}
@@ -23,9 +25,11 @@ export class InMemoryDataStore implements DataStore {
 		this.data.configuration[key] = value;
 	}
 	getAllLiveData(): Record<string, SymbolLiveData> {
+		this.log('getAllLiveData');
 		return this.data.liveData;
 	}
 	setAllLiveData(value: Record<string, SymbolLiveData>): void {
+		this.log('setAllLiveData');
 		this.data.liveData = value;
 	}
 }

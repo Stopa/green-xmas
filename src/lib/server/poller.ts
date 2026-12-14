@@ -52,14 +52,27 @@ export class Poller extends Logger {
 			const newSymbol = newData[symbol];
 			const oldSymbol = oldData[symbol];
 
-			if (this.simulateMarket && Math.random() > 0.7) {
-				newSymbol.changedAt = new Date();
+			if (this.simulateMarket && oldSymbol) {
+				// lucky symbol to have a simulated change!
+				if (Math.random() > 0.7) {
+					this.log(`wiggling ${symbol}`);
+					const aiMentionedInEarningsCall = Math.random() > 0.5;
 
-				const aiMentionedInEarningsCall = Math.random() > 0.5;
-				newSymbol.currValue += aiMentionedInEarningsCall ? 1 : -1;
+					finalData[symbol] = {
+						...oldSymbol,
+						changedAt: new Date(),
+						currValue: oldSymbol.currValue + (aiMentionedInEarningsCall ? 1 : -1),
+						prevValue: oldSymbol.currValue
+					};
+				} else {
+					finalData[symbol] = oldSymbol;
+					Object.assign(oldSymbol, newSymbol);
+				}
+				continue;
 			}
 
 			if (newSymbol.changedAt > oldSymbol?.changedAt) {
+				this.log(`${symbol} CHANGED`);
 				finalData[symbol] = {
 					...newSymbol,
 					prevValue: oldSymbol.currValue

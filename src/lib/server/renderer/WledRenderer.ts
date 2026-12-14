@@ -11,7 +11,7 @@ export interface WledRendererSettings {
 
 const GREEN = [0, 255, 0];
 const RED = [255, 0, 0];
-const ANIMATION_TIME = 2000; // ms
+const ANIMATION_TIME = 1000; // ms
 
 export class WledRenderer extends Logger implements Renderer {
 	private readonly dataStore: DataStore;
@@ -42,21 +42,53 @@ export class WledRenderer extends Logger implements Renderer {
 		if (!this.live) return;
 		// prepare pixels from data from datastore, send to wled host over udp
 		const data = this.dataStore.getAllLiveData();
-		const dataEntries = Object.entries(data);
+		const dataEntries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
+		const pixelStep = 1 / stripLength;
 		const pixelData = new Uint8Array(3 * this.settings.ledCount);
-		const now = new Date().getTime();
+		const now = new Date().getTime(); // TODO: what if I take now as minus the animation time or as the time when we started the previous poll? then like i'm always rendering the past a bit but the animations should be smoother as in there should be less of a start where half of it is already filled. and/or should request historic, not latest, and if there's an "after" or whatever can set it to the latest when we had data and that should fill us in continuously? but then from that window we should still take the latest i guess. ALTERNATIVELY save frame in instance and at each tick smooth each pixel to what it's supposed to be instead of snapping it to a specific value?
 		dataEntries.forEach(([symbol, symbolData]: [string, SymbolLiveData], index) => {
 			// nothing to show for tickers that haven't updated
 			if (!symbolData.prevValue) return;
 			// nothing to show for tickers that haven't updated _in a while_
 			if (now - symbolData.changedAt.getTime() > ANIMATION_TIME) return;
 
-			this.log(`${symbol} go ${symbolData.prevValue < symbolData.currValue ? 'UP' : 'DOWN'}`);
-			const startIndex = index * stripLength * 3;
-			const color = symbolData.prevValue < symbolData.currValue ? GREEN : RED;
-			pixelData.set(Array(stripLength).fill(color).flat(), startIndex);
-			// TODO: find color brightness based on time since update, scale value accordingly
+			const symbolGoUp = symbolData.prevValue < symbolData.currValue;
+
+			this.log(`${symbol} go ${symbolGoUp ? 'UP' : 'DOWN'}`);
+
+			const startIndex = index * stripLength * 3; // TODO: wait is the first one always immediately at 100% instead of fading in?
+			const color = symbolGoUp ? GREEN : RED;
+			const animationProgress = (now - symbolData.changedAt.getTime()) / ANIMATION_TIME;
+			this.log(`animationProgress: ${animationProgress}`);
+			const stripPixelData = Array(stripLength)
+				.fill(color)
+				.map((pixelColor: number[], pixelIndex) => {
+					let blendProgress: number;
+					let stripProgress = pixelIndex / stripLength;
+					// TODO: make this dynamic so can have change point at 0.75 etc
+					if (animationProgress > 0.5) {
+						// fade all out
+						blendProgress = 1 - (animationProgress - 0.5) * 2;
+					} else {
+						// gradually fade strip in
+						if (!symbolGoUp) {
+							// fade reds in reverse
+							stripProgress = 1 - stripProgress;
+						}
+
+						const floor = stripProgress;
+						const ceil = stripProgress + pixelStep;
+						if (animationProgress * 2 < floor) blendProgress = 0;
+						else if (animationProgress * 2 > ceil) blendProgress = 1;
+						else blendProgress = (animationProgress * 2) / floor / ceil - floor;
+					}
+					this.log(`stripProgress: ${stripProgress}`);
+					this.log(`blendProgress: ${blendProgress}`);
+					return pixelColor.map((channel) => channel * blendProgress);
+				})
+				.flat();
+			pixelData.set(stripPixelData, startIndex);
 		});
 		const header = Buffer.alloc(10);
 		// hardcoding a bunch of larger frame handling stuff because i only bought 100 LEDs

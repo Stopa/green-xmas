@@ -30,9 +30,9 @@ export class Apca extends Logger implements DataSource {
 		);
 
 		const { trades } = (await response.json()) as { trades: Record<string, ApcaSymbolData> };
+		const tradesSorted = Object.entries(trades).sort((a, b) => a[0].localeCompare(b[0]));
 		const result: Record<string, SymbolLiveData> = {};
-		for (const symbol in trades) {
-			const symbolData = trades[symbol];
+		for (const [symbol, symbolData] of tradesSorted) {
 			result[symbol] = {
 				currValue: symbolData.p,
 				changedAt: new Date(symbolData.t)

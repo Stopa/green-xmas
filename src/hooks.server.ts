@@ -6,14 +6,19 @@ import { SYMBOLS } from '$app/env/public';
 import { Poller } from '#lib/server/poller.ts';
 import { WledRenderer } from '#lib/server/renderer/WledRenderer.ts';
 
-const debug = true;
+const debug = false;
 
 export const init: ServerInit = () => {
-	console.log('server init');
 	// TODO: for offline mode: get exchange calendar info
-	const dataStore = new InMemoryDataStore(debug);
+	const dataStore = new InMemoryDataStore(false);
 	const dataSource = new Apca(ALPACA_KEY, ALPACA_SECRET, debug);
-	const poller = new Poller({ dataSource, dataStore, debug, symbols: SYMBOLS.split(',') });
+	const poller = new Poller({
+		dataSource,
+		dataStore,
+		debug,
+		simulateMarket: false,
+		symbols: SYMBOLS.split(',')
+	});
 	const renderer = new WledRenderer(dataStore, { wledHost: WLED_HOST, ledCount: 100, debug });
 
 	poller.start();

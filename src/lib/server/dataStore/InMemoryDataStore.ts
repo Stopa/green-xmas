@@ -2,7 +2,7 @@ import type { DataStore, SymbolLiveData } from './dataStore.ts';
 import { Logger } from '#lib/server/logger.ts';
 
 export interface DataShape {
-	configuration: object; // stuff like if it's off-hours now and which mode is selected in the potential UI
+	configuration: object; // TODO: stuff like if it's off-hours now and which mode is selected in the potential UI
 	liveData: Record<string, SymbolLiveData>;
 }
 

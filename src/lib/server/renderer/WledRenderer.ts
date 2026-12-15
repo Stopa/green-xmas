@@ -12,6 +12,11 @@ export interface WledRendererSettings {
 const GREEN = [0, 255, 0];
 const RED = [255, 0, 0];
 const ANIMATION_TIME = 1000; // ms
+const ANIMATION_BREAKPOINT = 0.5;
+
+function fractionBetween(target: number, floor: number, ceil: number): number {
+	return (target - floor) / (ceil - floor);
+}
 
 export class WledRenderer extends Logger implements Renderer {
 	private readonly dataStore: DataStore;
@@ -34,7 +39,7 @@ export class WledRenderer extends Logger implements Renderer {
 		this.live = true;
 		this.tick();
 	}
-	stop() {
+	pause() {
 		this.live = false;
 	}
 	public tick: () => void = () => {
@@ -59,19 +64,24 @@ export class WledRenderer extends Logger implements Renderer {
 
 			const startIndex = index * stripLength * 3; // TODO: wait is the first one always immediately at 100% instead of fading in?
 			const color = symbolGoUp ? GREEN : RED;
-			const animationProgress = (now - symbolData.changedAt.getTime()) / ANIMATION_TIME;
+			const animationProgress = fractionBetween(
+				now,
+				symbolData.changedAt.getTime(),
+				symbolData.changedAt.getTime() + ANIMATION_TIME
+			);
 			this.log(`animationProgress: ${animationProgress}`);
 			const stripPixelData = Array(stripLength)
 				.fill(color)
 				.map((pixelColor: number[], pixelIndex) => {
 					let blendProgress: number;
-					let stripProgress = pixelIndex / stripLength;
-					// TODO: make this dynamic so can have change point at 0.75 etc
-					if (animationProgress > 0.5) {
+					let stripProgress = fractionBetween(pixelIndex, 0, stripLength);
+					if (animationProgress > ANIMATION_BREAKPOINT) {
 						// fade all out
-						blendProgress = 1 - (animationProgress - 0.5) * 2;
+						const fadeProgress = fractionBetween(animationProgress, ANIMATION_BREAKPOINT, 1);
+						blendProgress = 1 - fadeProgress;
 					} else {
 						// gradually fade strip in
+						const fadeProgress = fractionBetween(animationProgress, 0, ANIMATION_BREAKPOINT);
 						if (!symbolGoUp) {
 							// fade reds in reverse
 							stripProgress = 1 - stripProgress;
@@ -79,9 +89,9 @@ export class WledRenderer extends Logger implements Renderer {
 
 						const floor = stripProgress;
 						const ceil = stripProgress + pixelStep;
-						if (animationProgress * 2 < floor) blendProgress = 0;
-						else if (animationProgress * 2 > ceil) blendProgress = 1;
-						else blendProgress = (animationProgress * 2) / floor / ceil - floor;
+						if (fadeProgress < floor) blendProgress = 0;
+						else if (fadeProgress > ceil) blendProgress = 1;
+						else blendProgress = fractionBetween(fadeProgress, floor, ceil);
 					}
 					this.log(`stripProgress: ${stripProgress}`);
 					this.log(`blendProgress: ${blendProgress}`);

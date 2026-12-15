@@ -8,6 +8,7 @@ export interface DataShape {
 
 export class InMemoryDataStore extends Logger implements DataStore {
 	private data: DataShape;
+	#listeners = new Set<() => void>();
 	constructor(debug: boolean = false) {
 		super(debug);
 		this.data = {
@@ -31,5 +32,15 @@ export class InMemoryDataStore extends Logger implements DataStore {
 	setAllLiveData(value: Record<string, SymbolLiveData>): void {
 		this.log('setAllLiveData');
 		this.data.liveData = value;
+		for (const listener of this.#listeners) {
+			listener();
+		}
+	}
+	onChange(listener: () => void) {
+		this.#listeners.add(listener);
+		return () => void this.#listeners.delete(listener);
 	}
 }
+
+// export instance to access from remote function as well as hook
+export const dataStore = new InMemoryDataStore(false);

@@ -1,5 +1,5 @@
 import type { ServerInit } from '@sveltejs/kit/hooks';
-import { InMemoryDataStore } from '#lib/server/dataStore/InMemoryDataStore.ts';
+import { dataStore } from '#lib/server/dataStore/InMemoryDataStore.ts';
 import { Apca } from '#lib/server/dataSource/apca.ts';
 import { ALPACA_KEY, ALPACA_SECRET, WLED_HOST } from '$app/env/private';
 import { SYMBOLS } from '$app/env/public';
@@ -32,7 +32,6 @@ async function checkMarketStatus(
 }
 
 export const init: ServerInit = () => {
-	const dataStore = new InMemoryDataStore(false);
 	const dataSource = new Apca(ALPACA_KEY, ALPACA_SECRET, debug);
 	const poller = new Poller({
 		dataSource,

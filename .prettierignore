@@ -7,3 +7,5 @@ bun.lockb
 
 # Miscellaneous
 /static/
+# sometimes Code is stronger than Formatter
+src/routes/+page.svelte

@@ -3,6 +3,7 @@
 import type { DataSource } from '#lib/server/dataSource/dataSource.ts';
 import type { DataStore, SymbolLiveData } from '#lib/server/dataStore/dataStore.ts';
 import { Logger } from '#lib/server/logger.ts';
+import { ANIMATION_TIME } from '#lib/server/renderer/WledRenderer.ts';
 
 interface PollerProps {
 	dataSource: DataSource;
@@ -33,8 +34,10 @@ export class Poller extends Logger {
 	}
 	start() {
 		this.log('start');
-		this.live = true;
-		void this.poll();
+		if (!this.live) {
+			this.live = true;
+			void this.poll();
+		}
 	}
 	pause() {
 		this.log('pause');
@@ -73,9 +76,11 @@ export class Poller extends Logger {
 
 			if (newSymbol.changedAt > oldSymbol?.changedAt) {
 				this.log(`${symbol} CHANGED`);
+				const now = new Date().getTime() - ANIMATION_TIME;
 				finalData[symbol] = {
 					...newSymbol,
-					prevValue: oldSymbol.currValue
+					prevValue: oldSymbol.currValue,
+					changedAt: new Date(Math.max(newSymbol.changedAt.getTime(), now)) // manipulate market data to make prettier animations : )
 				};
 			} else {
 				finalData[symbol] = newSymbol;

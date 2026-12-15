@@ -11,8 +11,8 @@ export interface WledRendererSettings {
 
 const GREEN = [0, 255, 0];
 const RED = [255, 0, 0];
-const ANIMATION_TIME = 1000; // ms
-const ANIMATION_BREAKPOINT = 0.5;
+export const ANIMATION_TIME = 1000; // ms
+const ANIMATION_BREAKPOINT = 0.4;
 
 function fractionBetween(target: number, floor: number, ceil: number): number {
 	return (target - floor) / (ceil - floor);
@@ -36,8 +36,10 @@ export class WledRenderer extends Logger implements Renderer {
 		});
 	}
 	start() {
-		this.live = true;
-		this.tick();
+		if (!this.live) {
+			this.live = true;
+			this.tick();
+		}
 	}
 	pause() {
 		this.live = false;
@@ -51,23 +53,26 @@ export class WledRenderer extends Logger implements Renderer {
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
 		const pixelStep = 1 / stripLength;
 		const pixelData = new Uint8Array(3 * this.settings.ledCount);
-		const now = new Date().getTime(); // TODO: what if I take now as minus the animation time or as the time when we started the previous poll? then like i'm always rendering the past a bit but the animations should be smoother as in there should be less of a start where half of it is already filled. and/or should request historic, not latest, and if there's an "after" or whatever can set it to the latest when we had data and that should fill us in continuously? but then from that window we should still take the latest i guess. ALTERNATIVELY save frame in instance and at each tick smooth each pixel to what it's supposed to be instead of snapping it to a specific value?
+		const now = new Date().getTime() - ANIMATION_TIME;
 		dataEntries.forEach(([symbol, symbolData]: [string, SymbolLiveData], index) => {
+			const symbolChangeTime = symbolData.changedAt.getTime();
 			// nothing to show for tickers that haven't updated
 			if (!symbolData.prevValue) return;
 			// nothing to show for tickers that haven't updated _in a while_
-			if (now - symbolData.changedAt.getTime() > ANIMATION_TIME) return;
+			if (now - symbolChangeTime > ANIMATION_TIME) return;
+			// nothing to show for tickers that haven't updated _yet_ ; )
+			if (now < symbolChangeTime) return;
 
 			const symbolGoUp = symbolData.prevValue < symbolData.currValue;
 
 			this.log(`${symbol} go ${symbolGoUp ? 'UP' : 'DOWN'}`);
 
-			const startIndex = index * stripLength * 3; // TODO: wait is the first one always immediately at 100% instead of fading in?
+			const startIndex = index * stripLength * 3;
 			const color = symbolGoUp ? GREEN : RED;
 			const animationProgress = fractionBetween(
 				now,
-				symbolData.changedAt.getTime(),
-				symbolData.changedAt.getTime() + ANIMATION_TIME
+				symbolChangeTime,
+				symbolChangeTime + ANIMATION_TIME
 			);
 			this.log(`animationProgress: ${animationProgress}`);
 			const stripPixelData = Array(stripLength)
@@ -103,7 +108,7 @@ export class WledRenderer extends Logger implements Renderer {
 		const header = Buffer.alloc(10);
 		// hardcoding a bunch of larger frame handling stuff because i only bought 100 LEDs
 		header[0] = 0x41; // show immediately
-		header[1] = this.sequence = (this.sequence % 15) + 1;
+		header[1] = this.sequence = (this.sequence % 15) + 1; // let wled controller drop out of sequence packets
 		header[2] = 0x0b; // rgb, 8 bits per channel
 		header[3] = 0x01; // default output
 		header.writeUInt32BE(0, 4); // offset in bytes?

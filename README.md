@@ -18,6 +18,12 @@ This project watches stock prices and updates the lights on your Christmas tree 
 
 The app talks to a WLED controller on your network to update the Christmas lights live in response to market fluctuations. When the price of a symbol goes down, a strip of LEDs animates red. When it goes up, the same strip animates green.
 
+
+
+https://github.com/user-attachments/assets/0ade7795-e225-4047-a08e-54d28f80b946
+
+
+
 ### Web interface
 
 There is also a web app that shows the latest price and flashes the symbol red or green when the price changes.

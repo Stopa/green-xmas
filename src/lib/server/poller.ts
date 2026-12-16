@@ -69,7 +69,6 @@ export class Poller extends Logger {
 					};
 				} else {
 					finalData[symbol] = oldSymbol;
-					Object.assign(oldSymbol, newSymbol);
 				}
 				continue;
 			}

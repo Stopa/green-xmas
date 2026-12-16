@@ -34,7 +34,7 @@ export class Apca extends Logger implements DataSource {
 			}>;
 		};
 		return {
-			isLive: ['pre', 'core', 'post'].includes(clocks[0].phase),
+			isLive: clocks[0].phase == 'core',
 			nextChange: new Date(clocks[0].phase_until)
 		};
 	}

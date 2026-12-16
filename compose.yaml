@@ -1,0 +1,14 @@
+services:
+  green-xmas:
+    build: .
+    image: green-xmas
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SHUTDOWN_TIMEOUT: 5
+    ports:
+      - '3000:3000'
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'

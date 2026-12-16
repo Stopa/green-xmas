@@ -1,0 +1,11 @@
+.gitignore.husky
+.svelte-kit
+build
+node_modules
+.env
+.env.*
+!.env.example
+.eslintcache
+.DS_Store
+Dockerfile
+compose.yaml

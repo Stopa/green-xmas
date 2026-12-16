@@ -51,6 +51,7 @@ export class WledRenderer extends Logger implements Renderer {
 		const data = this.dataStore.getAllLiveData();
 		const dataEntries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
+		const stripOffset = this.settings.ledCount - stripLength * dataEntries.length;
 		const pixelStep = 1 / stripLength;
 		const pixelData = new Uint8Array(3 * this.settings.ledCount);
 		const now = new Date().getTime() - ANIMATION_TIME;
@@ -67,7 +68,7 @@ export class WledRenderer extends Logger implements Renderer {
 
 			this.log(`${symbol} go ${symbolGoUp ? 'UP' : 'DOWN'}`);
 
-			const startIndex = index * stripLength * 3;
+			const startIndex = index * stripLength * 3 + stripOffset;
 			const color = symbolGoUp ? GREEN : RED;
 			const animationProgress = fractionBetween(
 				now,
@@ -89,7 +90,7 @@ export class WledRenderer extends Logger implements Renderer {
 						const fadeProgress = fractionBetween(animationProgress, 0, ANIMATION_BREAKPOINT);
 						if (!symbolGoUp) {
 							// fade reds in reverse
-							stripProgress = 1 - stripProgress;
+							stripProgress = 1 - stripProgress - pixelStep;
 						}
 
 						const floor = stripProgress;

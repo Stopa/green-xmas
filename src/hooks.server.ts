@@ -43,4 +43,6 @@ export const init: ServerInit = () => {
 	const renderer = new WledRenderer(dataStore, { wledHost: WLED_HOST, ledCount: 100, debug });
 
 	void checkMarketStatus(dataSource, [poller, renderer]);
+
+	process.on('sveltekit:shutdown', () => process.exit(0));
 };

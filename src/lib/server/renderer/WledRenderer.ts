@@ -51,7 +51,7 @@ export class WledRenderer extends Logger implements Renderer {
 		const data = this.dataStore.getAllLiveData();
 		const dataEntries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
 		const stripLength = Math.floor(this.settings.ledCount / dataEntries.length);
-		const stripOffset = this.settings.ledCount - stripLength * dataEntries.length;
+		const stripOffset = (this.settings.ledCount - stripLength * dataEntries.length) * 3;
 		const pixelStep = 1 / stripLength;
 		const pixelData = new Uint8Array(3 * this.settings.ledCount);
 		const now = new Date().getTime() - ANIMATION_TIME;

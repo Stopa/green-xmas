@@ -17,7 +17,7 @@ space before -->{space.repeat(symbols.length - index)}   <!--
 tree internal -->&sol;{#each new Array(width).fill(0) as _, jndex (jndex)}{#if jndex % 2 === 0}_{:else}{slash}{/if}{/each}&bsol;<!--
 space after -->{space.repeat(symbols.length - index)}<!--
 symbol data--><span
-				class={symbolData.color && symbolData.prevValue
+				class={symbolData.prevValue && symbolData.currValue !== symbolData.prevValue
 					? symbolData.currValue > symbolData.prevValue
 						? 'goUp'
 						: 'goDown'
